@@ -1,0 +1,29 @@
+name: PhysioFM CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas PyYAML opencv-python-headless scipy tqdm pytest
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run preprocessing and model smoke tests
+        run: |
+          PYTHONPATH=. python -m pytest src/research/tests/test_preprocessing.py src/research/tests/test_smoke_cpu.py -v

@@ -15,14 +15,21 @@ class PhysioFM(nn.Module):
     latent representation from video data. It incorporates the Spatial-Temporal 
     Difference Stem (STDS) to bypass spatial gradient starvation.
     """
-    def __init__(self, embed_dim: int = 512, seq_len: int = 150, stds_alpha_init: float = 0.0, stds_fusion_mode: str = 'concat'):
+    def __init__(
+        self,
+        embed_dim: int = 512,
+        seq_len: int = 150,
+        stds_alpha_init: float = 0.0,
+        stds_fusion_mode: str = 'concat',
+        pretrained: bool = True,
+    ):
         super().__init__()
         self.embed_dim = embed_dim
         self.seq_len = seq_len
         self.stds_fusion_mode = stds_fusion_mode.lower()
-        
+
         # 1. Spatial Backbones
-        self.rgb_spatial = SwinV2Encoder(embed_dim=embed_dim, pretrained=True)
+        self.rgb_spatial = SwinV2Encoder(embed_dim=embed_dim, pretrained=pretrained)
         self.rgb_stds = SpatialTemporalDifferenceStem(in_channels=3, embed_dim=embed_dim)
         
         # Fusion strategy
